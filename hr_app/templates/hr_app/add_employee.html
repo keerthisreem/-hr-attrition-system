@@ -1,0 +1,130 @@
+{% extends 'hr_app/base.html' %}
+{% block content %}
+<div class="topbar">
+  <h4><i class="bi bi-person-plus me-2"></i>Add New Employee</h4>
+  <a href="{% url 'employees' %}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Back
+  </a>
+</div>
+<div class="card">
+  <div class="card-header p-3">Employee Information</div>
+  <div class="card-body">
+    <form method="POST">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label">Employee ID</label>
+          <input type="text" name="employee_id" class="form-control" placeholder="EMP001" required/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Full Name</label>
+          <input type="text" name="name" class="form-control" required/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Age</label>
+          <input type="number" name="age" class="form-control" min="18" max="60" required/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Gender</label>
+          <select name="gender" class="form-select">
+            <option>Male</option><option>Female</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Marital Status</label>
+          <select name="marital_status" class="form-select">
+            <option>Single</option><option>Married</option><option>Divorced</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Department</label>
+          <select name="department" class="form-select">
+            {% for d in departments %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Job Role</label>
+          <input type="text" name="job_role" class="form-control" required/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Monthly Income (₹)</label>
+          <input type="number" name="monthly_income" class="form-control" required/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Job Level (1-5)</label>
+          <select name="job_level" class="form-select">
+            <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Job Satisfaction (1-4)</label>
+          <select name="job_satisfaction" class="form-select">
+            <option>1</option><option>2</option><option selected>3</option><option>4</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Environment Satisfaction (1-4)</label>
+          <select name="environment_satisfaction" class="form-select">
+            <option>1</option><option>2</option><option selected>3</option><option>4</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Work Life Balance (1-4)</label>
+          <select name="work_life_balance" class="form-select">
+            <option>1</option><option>2</option><option selected>3</option><option>4</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">OverTime</label>
+          <select name="overtime" class="form-select">
+            <option>No</option><option>Yes</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Business Travel</label>
+          <select name="business_travel" class="form-select">
+            <option>Non-Travel</option>
+            <option>Travel_Rarely</option>
+            <option>Travel_Frequently</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Distance From Home (km)</label>
+          <input type="number" name="distance_from_home" class="form-control" value="5"/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Total Working Years</label>
+          <input type="number" name="total_working_years" class="form-control" value="3"/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Years At Company</label>
+          <input type="number" name="years_at_company" class="form-control" value="1"/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Years Since Promotion</label>
+          <input type="number" name="years_since_last_promotion" class="form-control" value="0"/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Num Companies Worked</label>
+          <input type="number" name="num_companies_worked" class="form-control" value="1"/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Job Involvement (1-4)</label>
+          <select name="job_involvement" class="form-select">
+            <option>1</option><option>2</option><option selected>3</option><option>4</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Performance Rating (1-4)</label>
+          <select name="performance_rating" class="form-select">
+            <option>1</option><option>2</option><option selected>3</option><option>4</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary mt-4 px-5">
+        <i class="bi bi-person-plus me-2"></i>Add Employee & Predict Risk
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

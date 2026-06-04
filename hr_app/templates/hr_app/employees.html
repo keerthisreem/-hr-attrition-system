@@ -1,0 +1,121 @@
+{% extends 'hr_app/base.html' %}
+{% block content %}
+<div class="topbar">
+  <h4><i class="bi bi-people me-2"></i>Employee Management</h4>
+  <a href="{% url 'add_employee' %}" class="btn btn-primary">
+    <i class="bi bi-person-plus me-1"></i>Add Employee
+  </a>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+  <div class="card-body">
+    <form method="GET" class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-select">
+          <option value="Active"  {% if status == 'Active' %}selected{% endif %}>Active</option>
+          <option value="Left"    {% if status == 'Left' %}selected{% endif %}>Left</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Department</label>
+        <select name="dept" class="form-select">
+          <option value="">All Departments</option>
+          {% for d in departments %}
+          <option value="{{ d.name }}" {% if selected_dept == d.name %}selected{% endif %}>{{ d.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Risk Level</label>
+        <select name="risk" class="form-select">
+          <option value="">All</option>
+          <option value="High"   {% if selected_risk == 'High' %}selected{% endif %}>High</option>
+          <option value="Medium" {% if selected_risk == 'Medium' %}selected{% endif %}>Medium</option>
+          <option value="Low"    {% if selected_risk == 'Low' %}selected{% endif %}>Low</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="bi bi-funnel me-1"></i>Filter
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <div class="card-header p-3">
+    Showing <strong>{{ employees|length }}</strong> employees
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead style="background:#f8f9fa;">
+        <tr>
+          <th class="ps-3">Employee</th>
+          <th>Department</th>
+          <th>Job Role</th>
+          <th>Income</th>
+          <th>Risk Score</th>
+          <th>Risk Level</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for emp in employees %}
+        <tr>
+          <td class="ps-3">
+            <strong>{{ emp.name }}</strong><br>
+            <small style="color:#888;">{{ emp.employee_id }}</small>
+          </td>
+          <td>{{ emp.department }}</td>
+          <td>{{ emp.job_role }}</td>
+          <td>₹{{ emp.monthly_income|floatformat:0 }}</td>
+          <td>
+            {% if emp.risk_score %}
+            <div class="progress" style="height:6px;width:80px;display:inline-block;vertical-align:middle;">
+              <div class="progress-bar
+                {% if emp.risk_score >= 0.7 %}bg-danger
+                {% elif emp.risk_score >= 0.4 %}bg-warning
+                {% else %}bg-success{% endif %}"
+                style="width:{% widthratio emp.risk_score 1 100 %}%"></div>
+            </div>
+            <small class="ms-1">{{ emp.risk_score|floatformat:2 }}</small>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if emp.risk_level == 'High' %}<span class="badge-high">High</span>
+            {% elif emp.risk_level == 'Medium' %}<span class="badge-medium">Medium</span>
+            {% elif emp.risk_level == 'Low' %}<span class="badge-low">Low</span>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if emp.status == 'Active' %}
+              <span class="badge bg-success">Active</span>
+            {% else %}
+              <span class="badge bg-secondary">Left</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if emp.status == 'Active' %}
+            <a href="{% url 'mark_left' emp.id %}"
+               onclick="return confirm('Mark {{ emp.name }} as left? This will update the dashboard.')"
+               class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-person-x"></i> Mark Left
+            </a>
+            {% else %}
+            <span style="color:#aaa;font-size:13px;">Left on {{ emp.date_left }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center py-5 text-muted">No employees found</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

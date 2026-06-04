@@ -1,0 +1,178 @@
+{% extends 'hr_app/base.html' %}
+{% block content %}
+<div class="topbar">
+  <h4><i class="bi bi-speedometer2 me-2"></i>HR Dashboard</h4>
+  <span style="color:#888;font-size:14px;">Welcome, {{ request.user.username }}</span>
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-4 mb-4">
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <p>Total Employees</p>
+          <h2>{{ total }}</h2>
+        </div>
+        <div class="icon" style="background:#e8eaf6;">
+          <i class="bi bi-people" style="color:#1a237e;"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <p>Active Employees</p>
+          <h2 style="color:#2e7d32;">{{ active }}</h2>
+        </div>
+        <div class="icon" style="background:#e8f5e9;">
+          <i class="bi bi-person-check" style="color:#2e7d32;"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <p>Employees Left</p>
+          <h2 style="color:#c62828;">{{ left }}</h2>
+        </div>
+        <div class="icon" style="background:#ffebee;">
+          <i class="bi bi-person-x" style="color:#c62828;"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <p>Attrition Rate</p>
+          <h2 style="color:#e65100;">{{ attrition_rate }}%</h2>
+        </div>
+        <div class="icon" style="background:#fff3e0;">
+          <i class="bi bi-graph-down" style="color:#e65100;"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- High Risk Alert -->
+{% if high_risk > 0 %}
+<div class="alert" style="background:#fff3e0;border-left:4px solid #e65100;border-radius:10px;color:#e65100;">
+  <i class="bi bi-exclamation-triangle-fill me-2"></i>
+  <strong>{{ high_risk }} employees</strong> are at HIGH risk of leaving! Take action immediately.
+</div>
+{% endif %}
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header p-3">Department-wise Attrition</div>
+      <div class="card-body">
+        <canvas id="deptChart" height="250"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header p-3">Monthly Attrition Trend</div>
+      <div class="card-body">
+        <canvas id="trendChart" height="250"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- High Risk Employees Table -->
+<div class="card">
+  <div class="card-header p-3 d-flex justify-content-between">
+    <span><i class="bi bi-exclamation-circle me-2" style="color:#c62828;"></i>High Risk Employees</span>
+    <a href="{% url 'export_excel' %}" class="btn btn-sm btn-success">
+      <i class="bi bi-file-earmark-excel me-1"></i>Export Excel
+    </a>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead style="background:#f8f9fa;">
+        <tr>
+          <th class="ps-3">Employee</th>
+          <th>Department</th>
+          <th>Job Role</th>
+          <th>Risk Score</th>
+          <th>Risk Level</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for emp in high_risk_emps %}
+        <tr>
+          <td class="ps-3">
+            <strong>{{ emp.name }}</strong><br>
+            <small style="color:#888;">{{ emp.employee_id }}</small>
+          </td>
+          <td>{{ emp.department }}</td>
+          <td>{{ emp.job_role }}</td>
+          <td>
+            <div class="progress" style="height:6px;width:100px;">
+              <div class="progress-bar bg-danger" style="width:{{ emp.risk_score|floatformat:0 }}%"></div>
+            </div>
+            <small>{{ emp.risk_score|floatformat:2 }}</small>
+          </td>
+          <td><span class="badge-high">High</span></td>
+          <td>
+            <a href="{% url 'mark_left' emp.id %}"
+               onclick="return confirm('Mark {{ emp.name }} as left?')"
+               class="btn btn-sm btn-outline-danger">Mark Left</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center py-4 text-muted">No high risk employees</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const deptLabels = {{ dept_labels|safe }};
+const deptActive = {{ dept_active|safe }};
+const deptLeft   = {{ dept_left|safe }};
+const trendLabels = {{ trend_labels|safe }};
+const trendData   = {{ trend_data|safe }};
+
+new Chart(document.getElementById('deptChart'), {
+  type: 'bar',
+  data: {
+    labels: deptLabels,
+    datasets: [
+      { label: 'Active', data: deptActive, backgroundColor: '#42a5f5' },
+      { label: 'Left',   data: deptLeft,   backgroundColor: '#ef5350' }
+    ]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'top' } } }
+});
+
+new Chart(document.getElementById('trendChart'), {
+  type: 'line',
+  data: {
+    labels: trendLabels.length ? trendLabels : ['No Data'],
+    datasets: [{
+      label: 'Attrition',
+      data: trendData.length ? trendData : [0],
+      borderColor: '#1a237e',
+      backgroundColor: 'rgba(26,35,126,0.1)',
+      tension: 0.4, fill: true
+    }]
+  },
+  options: { responsive: true }
+});
+</script>
+{% endblock %}

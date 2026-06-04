@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+db.sqlite3
+*.log
+media/
+ml_model/model.pkl
+ml_model/feature_columns.pkl
+.vscode/
+Thumbs.db
+staticfiles/
